@@ -111,6 +111,7 @@ export function DhakaBusGame() {
       {snapshot && (status === 'playing' || status === 'paused') && (
         <GameHud
           snapshot={snapshot}
+          mobile={isMobile}
           onPause={() => engineRef.current?.togglePause()}
           onMute={() => engineRef.current?.toggleMute()}
           onCamera={() => engineRef.current?.cycleCamera()}
@@ -118,7 +119,7 @@ export function DhakaBusGame() {
       )}
       {status === 'playing' && (
         <>
-          <ToastStack toasts={toasts} />
+          <ToastStack toasts={toasts} mobile={isMobile} offsetBelowRail={Boolean(snapshot?.railCrossing)} />
           <TouchControls
             onInput={setInput}
             onHornDown={() => engineRef.current?.hornDown()}

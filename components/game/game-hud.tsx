@@ -7,6 +7,7 @@ export const panelClass =
 
 interface GameHudProps {
   snapshot: GameSnapshot
+  mobile?: boolean
   onPause: () => void
   onMute: () => void
   onCamera: () => void
@@ -65,11 +66,32 @@ function PolicePanel({ snapshot }: { snapshot: GameSnapshot }) {
   )
 }
 
-export function GameHud({ snapshot, onPause, onMute, onCamera }: GameHudProps) {
+export function GameHud({ snapshot, mobile = false, onPause, onMute, onCamera }: GameHudProps) {
   const { taka, passengers, health, speedKmh, nextStop, muted } = snapshot
   const segments = 10
   const filled = Math.ceil((health / 100) * segments)
   const arrived = Math.abs(nextStop.distance) < 7
+
+  const railBanner = snapshot.railCrossing && (
+    <div
+      className={cn(
+        panelClass,
+        'flex items-center gap-1.5',
+        mobile
+          ? 'px-2.5 py-1 text-[11px] leading-snug'
+          : 'gap-2 px-4 py-1.5 text-sm pointer-coarse:px-2.5 pointer-coarse:py-1 pointer-coarse:text-[11px]',
+        snapshot.railCrossing.closed && 'border-primary animate-[police-flash_0.6s_steps(2)_infinite]',
+      )}
+      role="status"
+    >
+      <TrainFront className={cn('shrink-0 text-accent', mobile ? 'size-3.5' : 'size-4 pointer-coarse:size-3.5')} aria-hidden="true" />
+      <span className="font-semibold text-foreground">রেলগেট</span>
+      <span className={cn('font-semibold', snapshot.railCrossing.closed ? 'text-primary' : 'text-secondary')}>
+        {snapshot.railCrossing.closed ? 'Closed — train coming!' : 'Open'}
+      </span>
+      <span className="font-display text-accent">{snapshot.railCrossing.distance} m</span>
+    </div>
+  )
 
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2.5 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] pt-[max(0.625rem,env(safe-area-inset-top))] sm:p-3 md:p-5">
@@ -136,32 +158,25 @@ export function GameHud({ snapshot, onPause, onMute, onCamera }: GameHudProps) {
         </div>
       </div>
 
+      {mobile && railBanner && (
+        <div className="absolute left-0 top-24 pl-[max(0.625rem,env(safe-area-inset-left))]">
+          {railBanner}
+        </div>
+      )}
+
       <div className="flex flex-col items-center gap-2 pb-28 landscape:pb-2 pointer-fine:pb-0">
-        {snapshot.railCrossing && (
-          <div
-            className={cn(
-              panelClass,
-              'flex items-center gap-2 px-4 py-1.5 text-sm',
-              snapshot.railCrossing.closed && 'border-primary animate-[police-flash_0.6s_steps(2)_infinite]',
-            )}
-            role="status"
-          >
-            <TrainFront className="size-4 shrink-0 text-accent" aria-hidden="true" />
-            <span className="font-semibold text-foreground">রেলগেট</span>
-            <span className={cn('font-semibold', snapshot.railCrossing.closed ? 'text-primary' : 'text-secondary')}>
-              {snapshot.railCrossing.closed ? 'Closed — train coming!' : 'Open'}
-            </span>
-            <span className="font-display text-accent">{snapshot.railCrossing.distance} m</span>
-          </div>
-        )}
+        {!mobile && railBanner}
         <div
           className={cn(
             panelClass,
-            'flex items-center gap-2 px-4 py-2 text-sm md:text-base',
+            'flex items-center',
+            mobile
+              ? 'gap-1.5 px-2.5 py-1 text-[11px] leading-snug'
+              : 'gap-2 px-4 py-2 text-sm md:text-base pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:py-1 pointer-coarse:text-[11px]',
             arrived && 'border-secondary bg-secondary/90',
           )}
         >
-          <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
+          <MapPin className={cn('shrink-0 text-accent', mobile ? 'size-3.5' : 'size-4 pointer-coarse:size-3.5')} aria-hidden="true" />
           <span className="text-muted-foreground">Next stop</span>
           <span className="font-semibold text-foreground">{nextStop.bn}</span>
           <span className="hidden text-foreground sm:inline">{nextStop.en}</span>
