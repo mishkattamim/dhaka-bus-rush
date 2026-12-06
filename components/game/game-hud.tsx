@@ -159,7 +159,7 @@ export function GameHud({ snapshot, mobile = false, onPause, onMute, onCamera }:
       </div>
 
       {mobile && railBanner && (
-        <div className="absolute left-0 top-24 pl-[max(0.625rem,env(safe-area-inset-left))]">
+        <div className="absolute left-0 top-32 pl-[max(0.625rem,env(safe-area-inset-left))]">
           {railBanner}
         </div>
       )}

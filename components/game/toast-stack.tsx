@@ -22,14 +22,14 @@ export function ToastStack({
   mobile?: boolean
   offsetBelowRail?: boolean
 }) {
-  const mobileTop = offsetBelowRail ? 'top-40' : 'top-36'
+  const mobileTop = offsetBelowRail ? 'top-48' : 'top-44'
   return (
     <div
       className={cn(
         'pointer-events-none absolute flex flex-col gap-1.5',
         mobile
           ? cn('left-0 max-w-[46vw] items-start pl-[max(0.625rem,env(safe-area-inset-left))] pr-2', mobileTop)
-          : 'inset-x-0 top-40 items-center px-4 md:top-44 pointer-coarse:left-0 pointer-coarse:right-auto pointer-coarse:top-36 pointer-coarse:max-w-[46vw] pointer-coarse:items-start pointer-coarse:pl-[max(0.625rem,env(safe-area-inset-left))] pointer-coarse:pr-2',
+          : 'inset-x-0 top-44 items-center px-4 md:top-48 pointer-coarse:left-0 pointer-coarse:right-auto pointer-coarse:top-44 pointer-coarse:max-w-[46vw] pointer-coarse:items-start pointer-coarse:pl-[max(0.625rem,env(safe-area-inset-left))] pointer-coarse:pr-2',
       )}
       aria-live="polite"
     >

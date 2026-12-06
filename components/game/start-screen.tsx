@@ -24,7 +24,7 @@ interface StartScreenProps {
 export function StartScreen({ busModel, onSelectBus, onStart }: StartScreenProps) {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-background/40 p-3 sm:p-4">
-      <div className={cn(panelClass, 'flex w-full max-w-4xl touch-pan-y flex-col gap-3.5 p-4 sm:gap-5 sm:p-6 md:p-8')}>
+      <div className={cn(panelClass, 'flex max-h-full w-full max-w-4xl touch-pan-y flex-col gap-3.5 overflow-y-auto p-4 sm:gap-5 sm:p-6 md:p-8')}>
         <div className="flex flex-col gap-1 text-center">
           <p className="text-base font-semibold text-accent sm:text-lg">ঢাকা বাস রাশ</p>
           <h2 className="text-balance font-display text-3xl leading-none text-foreground [text-shadow:3px_3px_0_var(--color-primary)] sm:text-4xl md:text-5xl">
