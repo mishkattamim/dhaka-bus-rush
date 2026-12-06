@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-hind), 'Hind Siliguri', system-ui, sans-serif;
+  --font-display: var(--font-bungee), 'Bungee', system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --color-police-blue: var(--police-blue);
+}
+
+/* Chase panel border swaps between police red and blue like a lightbar. */
+@keyframes police-flash {
+  0% {
+    border-color: var(--primary);
+  }
+  100% {
+    border-color: var(--police-blue);
+  }
+}
+
+/* Rickshaw-art palette: ink, cream, rickshaw red, bottle green, marigold. */
+:root {
+  color-scheme: dark;
+  --background: #17121f;
+  --foreground: #fff6e0;
+  --card: #17121f;
+  --card-foreground: #fff6e0;
+  --popover: #17121f;
+  --popover-foreground: #fff6e0;
+  --primary: #d7263d;
+  --primary-foreground: #fff6e0;
+  --secondary: #0b6e4f;
+  --secondary-foreground: #fff6e0;
+  --muted: #2a2233;
+  --muted-foreground: #d9cdb4;
+  --accent: #f6b21b;
+  --accent-foreground: #17121f;
+  --destructive: #d7263d;
+  --border: #f6b21b;
+  --input: #2a2233;
+  --ring: #f6b21b;
+  --radius: 0.75rem;
+  --police-blue: #2f6bff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}

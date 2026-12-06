@@ -1,0 +1,175 @@
+import { Camera, MapPin, Pause, Siren, TrainFront, Users, Volume2, VolumeX } from 'lucide-react'
+import type { GameSnapshot } from '@/lib/game/engine'
+import { cn } from '@/lib/utils'
+
+export const panelClass =
+  'rounded-lg border-2 border-accent bg-background/85 shadow-[4px_4px_0_var(--color-primary)] backdrop-blur-sm'
+
+interface GameHudProps {
+  snapshot: GameSnapshot
+  onPause: () => void
+  onMute: () => void
+  onCamera: () => void
+}
+
+function PolicePanel({ snapshot }: { snapshot: GameSnapshot }) {
+  const { chaseTimeLeft, catchProgress, policeDistance, heat } = snapshot
+
+  if (chaseTimeLeft !== null) {
+    const danger = catchProgress > 0.05
+    return (
+      <div
+        className={cn(panelClass, 'flex min-w-40 flex-col items-center gap-1 px-4 py-2 border-police-blue animate-[police-flash_0.6s_steps(2)_infinite]')}
+        role="timer"
+        aria-label={`Police chase: survive ${Math.ceil(chaseTimeLeft)} more seconds`}
+      >
+        <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Siren className="size-4" aria-hidden="true" />
+          পুলিশ ধাওয়া
+        </span>
+        <span className="font-display text-2xl leading-tight text-foreground md:text-3xl">
+          {Math.ceil(chaseTimeLeft)}s
+        </span>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="meter" aria-label="Getting caught" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(catchProgress * 100)}>
+          <div className="h-full bg-primary transition-[width]" style={{ width: `${catchProgress * 100}%` }} />
+        </div>
+        <span className={cn('text-xs', danger ? 'font-semibold text-primary' : 'text-muted-foreground')}>
+          {danger ? 'ধরা পড়ছেন! Get away!' : policeDistance !== null ? `${policeDistance} m behind` : ''}
+        </span>
+      </div>
+    )
+  }
+
+  const pips = snapshot.killsForChase
+  const lit = snapshot.kills
+  return (
+    <div className={cn(panelClass, 'flex flex-col items-center gap-1 px-4 py-2')}>
+      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Wanted</span>
+      <div
+        className="flex gap-1"
+        role="meter"
+        aria-label={`Wanted: ${lit} of ${pips} kills before the police come`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(heat * 100)}
+      >
+        {Array.from({ length: pips }, (_, i) => (
+          <Siren
+            key={i}
+            className={cn('size-5', i < lit ? 'text-primary' : 'text-muted')}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function GameHud({ snapshot, onPause, onMute, onCamera }: GameHudProps) {
+  const { taka, passengers, health, speedKmh, nextStop, muted } = snapshot
+  const segments = 10
+  const filled = Math.ceil((health / 100) * segments)
+  const arrived = Math.abs(nextStop.distance) < 7
+
+  return (
+    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2.5 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] pt-[max(0.625rem,env(safe-area-inset-top))] sm:p-3 md:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div className={cn(panelClass, 'flex flex-col px-2.5 py-1.5 sm:px-3 sm:py-2')}>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">ভাড়া · Fare</span>
+          <span className="font-display text-xl leading-tight text-accent sm:text-2xl md:text-3xl">
+            <span className="mr-0.5 font-sans font-bold">{'৳'}</span>
+            {taka.toLocaleString('en-US')}
+          </span>
+          <span className="flex items-center gap-1 text-xs text-foreground sm:text-sm">
+            <Users className="size-3.5 sm:size-4" aria-hidden="true" />
+            {passengers} passengers
+          </span>
+        </div>
+
+        <PolicePanel snapshot={snapshot} />
+
+        <div className="flex flex-col items-end gap-1.5 sm:gap-2">
+          <div className={cn(panelClass, 'flex flex-col gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2', filled <= 3 && 'animate-pulse border-primary')}>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-xs">Bus health</span>
+            <div className="flex gap-0.5" role="meter" aria-valuenow={health} aria-valuemin={0} aria-valuemax={100} aria-label="Bus health">
+              {Array.from({ length: segments }, (_, i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    'h-2.5 w-2 rounded-sm sm:h-3 sm:w-2.5 md:w-3.5',
+                    i < filled ? (filled <= 3 ? 'bg-primary' : filled <= 6 ? 'bg-accent' : 'bg-secondary') : 'bg-muted',
+                  )}
+                />
+              ))}
+            </div>
+            <span className="text-right font-display text-base leading-tight text-foreground sm:text-lg">
+              {speedKmh}
+              <span className="ml-1 font-sans text-xs text-muted-foreground">km/h</span>
+            </span>
+          </div>
+          <div className="pointer-events-auto flex gap-2">
+            <button
+              type="button"
+              onClick={onCamera}
+              className={cn(panelClass, 'flex size-10 items-center justify-center text-foreground')}
+              aria-label="Switch camera"
+            >
+              <Camera className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onMute}
+              className={cn(panelClass, 'flex size-10 items-center justify-center text-foreground')}
+              aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+            >
+              {muted ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={onPause}
+              className={cn(panelClass, 'flex size-10 items-center justify-center text-foreground')}
+              aria-label="Pause game"
+            >
+              <Pause className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-2 pb-28 landscape:pb-2 pointer-fine:pb-0">
+        {snapshot.railCrossing && (
+          <div
+            className={cn(
+              panelClass,
+              'flex items-center gap-2 px-4 py-1.5 text-sm',
+              snapshot.railCrossing.closed && 'border-primary animate-[police-flash_0.6s_steps(2)_infinite]',
+            )}
+            role="status"
+          >
+            <TrainFront className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <span className="font-semibold text-foreground">রেলগেট</span>
+            <span className={cn('font-semibold', snapshot.railCrossing.closed ? 'text-primary' : 'text-secondary')}>
+              {snapshot.railCrossing.closed ? 'Closed — train coming!' : 'Open'}
+            </span>
+            <span className="font-display text-accent">{snapshot.railCrossing.distance} m</span>
+          </div>
+        )}
+        <div
+          className={cn(
+            panelClass,
+            'flex items-center gap-2 px-4 py-2 text-sm md:text-base',
+            arrived && 'border-secondary bg-secondary/90',
+          )}
+        >
+          <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
+          <span className="text-muted-foreground">Next stop</span>
+          <span className="font-semibold text-foreground">{nextStop.bn}</span>
+          <span className="hidden text-foreground sm:inline">{nextStop.en}</span>
+          <span className="font-display text-accent">
+            {arrived ? 'HERE!' : nextStop.distance > 0 ? `${nextStop.distance} m` : 'passed'}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
