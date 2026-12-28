@@ -164,18 +164,36 @@ function romjanGeometry(withWheels: boolean) {
   b.box(.07,2.03,.89,'#182525',{x:-1.28,z:-3.9,y:1.45})
   for (const s of [-1,1]) {
     b.box(2.51,2.48,.15,cream,{y:1.72,z:s*4.84})
-    b.box(2.33,1.49,.06,'#243438',{y:2.15,z:s*4.93})
     b.box(2.58,.24,.22,'#505252',{y:.49,z:s*4.96})
-    b.box(1.15,.29,.06,'#202224',{y:.94,z:s*4.94})
     b.box(.57,.15,.035,'#178b73',{y:.58,z:s*5.08})
-    for (const k of [-1,1]) {
-      b.box(.47,.21,.05,'#323234',{x:k*.98,y:.78,z:s*4.96})
-      for (const x of [.87,1.08]) b.cyl(.073,.073,.05,10,s<0?HEADLIGHT:TAILLIGHT,{x:k*x,y:.78,z:s*5.01,rx:Math.PI/2})
-      b.box(.94,.107,.05,k<0?'#bc302a':'#166340',{x:k*.52,y:1.12,z:s*5.02,rz:k*.18})
-      b.box(.106,1.35,.08,cream,{x:k*1.13,y:2.2,z:s*4.974,rz:k*.065})
-      if(s<0) b.box(.025,.8,.03,'#16171b',{x:k*.44,y:1.87,z:-4.98,rz:-.62})
-    }
-    b.cyl(.1,.1,.04,12,'#bebdb6',{y:1,z:s*5.06,rx:Math.PI/2})
+  }
+
+  // Front windshield, wipers and painted nose.
+  b.box(2.33,1.49,.06,'#243438',{y:2.15,z:-4.93})
+  b.box(1.15,.29,.06,'#202224',{y:.94,z:-4.94})
+  b.cyl(.1,.1,.04,12,'#bebdb6',{y:1,z:-5.06,rx:Math.PI/2})
+  for (const k of [-1,1]) {
+    b.box(.47,.21,.05,'#323234',{x:k*.98,y:.78,z:-4.96})
+    for (const x of [.87,1.08]) b.cyl(.073,.073,.05,10,HEADLIGHT,{x:k*x,y:.78,z:-5.01,rx:Math.PI/2})
+    b.box(.94,.107,.05,k<0?'#bc302a':'#166340',{x:k*.52,y:1.12,z:-5.02,rz:k*.18})
+    b.box(.106,1.35,.08,cream,{x:k*1.13,y:2.2,z:-4.974,rz:k*.065})
+    b.box(.025,.8,.03,'#16171b',{x:k*.44,y:1.87,z:-4.98,rz:-.62})
+  }
+
+  // High rear window with guard rails above the vented engine hatch.
+  b.box(2.08,.74,.05,'#363831',{y:2.06,z:4.93})
+  b.box(1.96,.62,.03,GLASS,{y:2.06,z:4.96})
+  for (const y of [1.91,2.08]) b.box(2.06,.035,.04,'#969d94',{y,z:4.99})
+  b.box(2.5,.16,.04,'#126043',{y:1.55,z:4.93})
+  b.box(.56,.08,.04,TAILLIGHT,{y:1.55,z:4.96})
+  b.box(1.43,.71,.04,'#786944',{y:1.04,z:4.93})
+  b.box(1.39,.67,.03,cream,{y:1.04,z:4.96})
+  for (let i=0;i<5;i++) b.box(1.16,.055,.025,'#484534',{y:.84+i*.1,z:4.98})
+  for (const x of [-.95,.95]) {
+    b.box(.4,.79,.05,'#313331',{x,y:1.04,z:4.93})
+    b.box(.32,.16,.04,'#ff991c',{x,y:1.31,z:4.96})
+    b.box(.32,.32,.04,TAILLIGHT,{x,y:1,z:4.96})
+    b.box(.32,.11,.04,'#eee9d8',{x,y:.74,z:4.96})
   }
   mirrors(b,-4.9,2.25)
   if (withWheels) addWheels(b,'romjan')
@@ -439,7 +457,7 @@ export class BusFleet {
   }
 
   /** Stick the painted livery panels on both sides of a bus. Returns the added meshes. */
-  decorate(root: THREE.Object3D, id: BusModelId) {
+  decorate(root: THREE.Object3D, id: BusModelId, hasFrontBoard = false) {
     const added: THREE.Mesh[] = []
     for (const { panel, geometry, material } of this.panels.get(id) ?? []) {
       for (const side of [-1, 1]) {
@@ -457,6 +475,13 @@ export class BusFleet {
       mesh.position.set(0, m.rearY, m.halfL + (id === 'romjan' ? .09 : .07))
       root.add(mesh)
       added.push(mesh)
+      if (id === 'romjan' && !hasFrontBoard) {
+        const front = new THREE.Mesh(rear.geometry, rear.material)
+        front.rotation.y = Math.PI
+        front.position.set(0, m.boardY, -m.halfL - .09)
+        root.add(front)
+        added.push(front)
+      }
     }
     return added
   }

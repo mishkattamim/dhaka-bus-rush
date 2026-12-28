@@ -155,14 +155,14 @@ export class PlayerBus {
     this.routeMesh.position.set(0, boardY, -halfL - (modelId === 'romjan' ? .09 : .04))
     this.routeMesh.rotation.y = Math.PI
     this.body.add(this.routeMesh)
-    const livery = fleet.decorate(this.body, modelId)
+    const livery = fleet.decorate(this.body, modelId, true)
 
     this.brakeMaterial = new THREE.MeshBasicMaterial({ color: '#5a0d0d' })
     const lightGeo = new THREE.PlaneGeometry(0.32, 0.32)
     this.brakeLights = new THREE.Group()
     for (const x of [-0.95, 0.95]) {
       const light = new THREE.Mesh(lightGeo, this.brakeMaterial)
-      light.position.set(x, 1.0, halfL + 0.065)
+      light.position.set(x, 1.0, halfL + (modelId === 'romjan' ? .09 : .065))
       this.brakeLights.add(light)
     }
     this.body.add(this.brakeLights)
